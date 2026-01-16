@@ -1,11 +1,20 @@
-version: '3.8'
 services:
   db:
-    image: postgres
-    container_name: postgres_sla
+    image: postgres:17
     environment:
-      POSTGRES_DB: sla_db
-      POSTGRES_USER: admin
-      POSTGRES_PASSWORD: 123456
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
     ports:
       - "5432:5432"
+
+  app:
+    build: .
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${DB_NAME}
+      SPRING_DATASOURCE_USERNAME: ${DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      VISTA_API_KEY: ${VISTA_KEY}
+    depends_on:
+      db:
+        condition: service_healthy
